@@ -46,3 +46,21 @@ Optional max_cost caps modeled worst-case spending including fallback. Search us
 Record only completed work using the original plan and total realized hours and fees over the same horizon. Include rebuilding in those totals and pass --fallback if reuse failed. Use separate logs for different currencies or project types. Stats reports actual divided by predicted spending and observed fallback frequency by action. Use these to refine future inputs manually. The default outcomes.jsonl is local to the current directory. Keep private plans under local/ and never commit sensitive data.
 
 The site in docs/ runs a simplified two-option example entirely in the browser. The CLI handles multiple candidates, search, policy checks, sensitivity and history.
+
+## Calibrate estimates with local history
+
+Set the optional top-level "cohort" in each plan to a shared name for comparable work, for example "frontend-icons". Unlabeled work shares the default group. Keep separate logs for unrelated projects. The calculator download uses the demo group and contains fictional review flags.
+
+After recording completed tasks, run the following in PowerShell with your own plan and log.
+
+```powershell
+python agent_choice.py calibrate local/plan.json --log local/outcomes.jsonl | Set-Content -Encoding utf8 local/report.json
+$report = Get-Content local/report.json -Raw | ConvertFrom-Json
+$report.changes
+$report.plan | ConvertTo-Json -Depth 30 | Set-Content -Encoding utf8 local/adjusted.json
+python agent_choice.py analyze local/adjusted.json
+```
+
+Calibration is opt-in. It compares the original decision with a new one under the same constraints. It leaves the input unchanged. If you adopt the adjusted plan, pass that plan to record. The generated _baseline preserves the original estimate for future comparisons. Always calibrate from fresh estimates.
+
+Within each cohort, build and reuse have separate effort histories. After three qualifying observations, the tool averages actual-to-estimated hours ratios with five extra ratios of 1, limiting each observed ratio to 0.25 through 4. It scales labor and maintenance hours together. Failed reuse attempts include a rebuild, so they inform fallback frequency only. Older logs without baseline hours also inform frequency only. After three reuse observations, the adjusted failure probability is (fallback count + 5 times the candidate estimate) divided by (reuse count + 5). These are heuristics. All libraries in a cohort share observations. Fees, search estimates and review flags remain unchanged.

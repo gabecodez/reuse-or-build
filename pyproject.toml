@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "reuse-or-build"
-version = "1.0.0"
+version = "1.1.0"
 requires-python = ">=3.10"
 description = "Budget-aware build and reuse decisions for agents"
 

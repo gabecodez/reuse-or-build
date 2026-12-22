@@ -101,12 +101,14 @@ def discover(query, kind):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(required=True, dest="command")
-    for name in ("decide", "analyze", "shortlist", "record"):
+    for name in ("decide", "analyze", "shortlist", "record", "calibrate"):
         cmd = commands.add_parser(name)
         cmd.add_argument("file", help="JSON plan or - for stdin")
         if name == "shortlist":
             cmd.add_argument("kind", choices=["npm", "image"])
             cmd.add_argument("query")
+        if name == "calibrate":
+            cmd.add_argument("--log", default="outcomes.jsonl")
         if name == "record":
             cmd.add_argument("--hours", type=float, required=True)
             cmd.add_argument("--fees", type=float, default=0)
@@ -130,7 +132,9 @@ def main():
             else:
                 with open(args.file, encoding="utf-8-sig") as stream:
                     plan = json.load(stream)
-            if args.command == "analyze":
+            if args.command == "calibrate":
+                output = workflow.calibrate(plan, args.log)
+            elif args.command == "analyze":
                 output = workflow.analyze(plan)
             elif args.command == "shortlist":
                 output = workflow.shortlist(plan, args.kind, args.query)

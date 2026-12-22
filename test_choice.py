@@ -78,3 +78,49 @@ class WorkflowTests(unittest.TestCase):
             stats = workflow.stats(path)["reuse"]
             self.assertEqual(stats["actual"],490)
             self.assertEqual(stats["fallback_rate"],1)
+
+class CalibrationTests(unittest.TestCase):
+    def setUp(self):
+        import tempfile
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.log = Path(tmp.name)/"log"
+        self.plan = json.loads(Path(__file__).with_name("example.json").read_text())
+        self.plan["cohort"] = "web"
+
+    def test_small_sample_and_scope(self):
+        import workflow
+        for cohort in ["web","web","other","other"]:
+            workflow.record(dict(self.plan,cohort=cohort),8,10,True,self.log)
+        result = workflow.calibrate(self.plan,self.log)
+        self.assertEqual(result["observations"],2)
+        self.assertEqual(result["original"],result["decision"])
+
+    def test_overrun_changes_winner(self):
+        import workflow
+        for _ in range(3):
+            workflow.record(self.plan,5,10,False,self.log)
+        result = workflow.calibrate(self.plan,self.log)
+        self.assertTrue(result["changed"])
+        self.assertEqual(result["decision"]["action"],"build")
+        self.assertEqual(result["changes"][1]["hours_multiplier"],1.375)
+        self.assertEqual(self.plan["reuse"][0]["hours"],2)
+        with self.assertRaises(ValueError):
+            workflow.calibrate(result["plan"],self.log)
+
+    def test_no_double_counting(self):
+        import workflow
+        for _ in range(3):
+            workflow.record(self.plan,10,10,True,self.log)
+        result = workflow.calibrate(self.plan,self.log)
+        self.assertEqual(result["changes"][1]["adjusted"],.4375)
+        self.assertEqual(result["changes"][1]["effort_samples"],0)
+
+    def test_preserve_raw_estimate(self):
+        import workflow
+        self.plan["max_hours"]=20
+        for _ in range(3):
+            workflow.record(self.plan,5,10,False,self.log)
+        adjusted=workflow.calibrate(self.plan,self.log)["plan"]
+        row=workflow.record(adjusted,4,10,False,self.log)
+        self.assertEqual(row["baseline_hours"],2.5)

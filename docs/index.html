@@ -33,7 +33,7 @@
 <section class="steps">
 <div><small>01 / DISCOVER</small><h3>Budget the search</h3><p>Compare the cost of looking with the likely savings. Search npm or Openverse when the numbers justify it.</p></div>
 <div><small>02 / COMPARE</small><h3>Price in failure</h3><p>Include integration, maintenance and a possible rebuild. Exclude candidates that lack review evidence or exceed limits.</p></div>
-<div><small>03 / MEASURE</small><h3>Check the estimate</h3><p>Record actual hours and fees locally. Compare predictions with outcomes before estimating the next task.</p></div></section>
+<div><small>03 / MEASURE</small><h3>Check the estimate</h3><p>Record actual hours and fees locally. Use past outcomes to adjust effort and failure estimates for similar tasks.</p></div></section>
 <section class="demo" id="demo"><div><div class="tag">Interactive example</div><h2>What if reuse fails?</h2><p>Try a reviewed library at $60/hour with a $10 fee. Both estimates include maintenance. Raise integration time to see when the fallback stops fitting.</p>
 <div class="controls">
 <label>Build hours <output id="bo"></output><input type="range" id="b" min="1" max="16" step=".5" value="7"></label>
@@ -43,18 +43,24 @@
 <div class="panel" aria-live="polite"><small>RECOMMENDATION</small><h2 id="verdict"></h2>
 <div class="row">Build <strong id="bc"></strong></div><div class="bar"><div id="buildBar"></div></div>
 <div class="row">Expected reuse <strong id="rc"></strong></div><div class="bar"><div id="reuseBar"></div></div>
-<p id="why"></p><br><small id="detail"></small></div></section>
+<p id="why"></p><br><small id="detail"></small>
+<div style="margin-top:22px"><button id="export" style="border:none;border-radius:5px;background:#bbdfd1;padding:12px 18px;font-weight:bold;cursor:pointer">Download example plan &darr;</button></div></div></section>
 <section id="start"><div class="tag">Python 3.10+ · No runtime dependencies</div><h2>Run your first decision</h2>
 <pre><code>git clone https://github.com/gabecodez/reuse-or-build.git
 cd reuse-or-build
 python agent_choice.py analyze example.json</code></pre>
-<a href="https://github.com/gabecodez/reuse-or-build#agent-workflow">Read the agent workflow ↗</a></section>
+<p>To test your slider settings, save the downloaded calculator.json here and substitute it for example.json. The approvals are fictional.</p><br><a href="https://github.com/gabecodez/reuse-or-build#agent-workflow">Read the agent workflow ↗</a></section>
 </main><footer>Reuse or Build <a href="#">Back to top ↑</a></footer>
 <script>
 const el=id=>document.getElementById(id)
+let plan
 function update(){
  const [b,i,p,t]=['b','i','p','t'].map(id=>{
  const v=Number(el(id).value); el(id+'o').value=v+(id==='p'?'%':'');return v})
+ plan={hourly_cost:60,max_hours:t,build:{hours:b},allowed_licenses:['MIT'],
+ reuse:[{name:'fictional-demo',source:'https://example.org/demo',license:'MIT',compatible:true,
+ security_reviewed:true,evidence:'Simulation only. Replace all approvals before real use.',
+ hours:i,fees:10,failure_probability:p/100}],cohort:'demo'}
  const build=b*60,reuse=i*60+10+p*build/100,worst=i+(p?b:0)
  const pick=worst<=t&&(b>t||reuse<build||reuse===build&&i+p*b/100<b)
  el('verdict').textContent=pick?'Reuse':b<=t?'Build':'Review'
@@ -64,6 +70,13 @@ function update(){
  el('reuseBar').style.width=100*reuse/Math.max(build,reuse)+'%'
  el('why').textContent=pick?'Reuse fits the limit and saves $'+(build-reuse).toFixed(2)+' in expected cost.':b>t?'Neither option fits the time limit.':worst>t?'Reuse could exceed the time limit. Building fits.':'Building has the lower or equal expected cost.'
  el('detail').textContent='Worst case for reuse · '+worst+'h / '+t+'h'
+}
+el('export').onclick=()=>{
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(plan,null,2)],{type:'application/json'}))
+ a.download='calculator.json'
+ a.click()
+ setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
 document.addEventListener('input',update);update()
 </script></html>

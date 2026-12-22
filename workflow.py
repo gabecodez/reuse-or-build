@@ -52,7 +52,10 @@ def record(plan, hours, fees, failed, path):
         raise ValueError("fallback requires reuse")
     actual = estimate(dict(hours=hours, fees=fees), plan["hourly_cost"])
     row = next(x for x in result["options"] if x["name"] == result["selected"])
-    entry = dict(date=datetime.now(timezone.utc).isoformat(), action=result["action"],
+    chosen = plan["build"] if result["action"] == "build" else next(
+        i for i in plan["reuse"] if i["name"] == result["selected"])
+    raw = number(plan.get("_baseline", {}), result["selected"], estimate(chosen, 0)[0])
+    entry = dict(cohort=plan.get("cohort", "default"), baseline_hours=raw, date=datetime.now(timezone.utc).isoformat(), action=result["action"],
         selected=result["selected"], predicted=row["expected_cost"], actual=actual[1],
         hours=hours, fallback=failed)
     with Path(path).open("a", encoding="utf8") as f:
@@ -73,3 +76,54 @@ def stats(path):
         g["cost_multiplier"] = g["actual"]/g["predicted"] if g["predicted"] else None
         g["fallback_rate"] = g["fallbacks"]/g["count"]
     return groups
+
+def calibrate(plan, path):
+    """Blend comparable observations with five prior observations per estimate."""
+    from copy import deepcopy
+    original = decide(plan)
+    if "_baseline" in plan:
+        raise ValueError("calibrate the original plan only")
+    cohort = plan.get("cohort", "default")
+    if not isinstance(cohort, str) or not cohort.strip():
+        raise ValueError("provide a nonempty cohort name")
+    history = []
+    for line in Path(path).read_text(encoding="utf-8-sig").splitlines():
+        if not line.strip():
+            continue
+        entry = json.loads(line)
+        if entry.get("cohort", "default") != cohort:
+            continue
+        if entry["action"] not in ("build", "reuse") or type(entry["fallback"]) != bool:
+            raise ValueError("invalid history entry")
+        history.append(entry)
+    adjusted = deepcopy(plan)
+    baseline = {}
+    changes = []
+    for name, item in [("build", adjusted["build"])] + [
+            (i["name"], i) for i in adjusted.get("reuse", [])]:
+        action = "build" if name == "build" else "reuse"
+        rows = [r for r in history if r["action"] == action]
+        ratios = []
+        for r in rows:
+            if r["fallback"] or not number(r, "baseline_hours", 0):
+                continue
+            ratio = number(r, "hours") / r["baseline_hours"]
+            ratios.append(max(.25, min(4, ratio)))
+        n = len(ratios)
+        factor = (5 + sum(ratios))/(5 + n) if n >= 3 else 1
+        baseline[name] = estimate(item, 0)[0]
+        item["hours"] *= factor
+        if "maintenance_hours" in item:
+            item["maintenance_hours"] *= factor
+        change = dict(name=name, effort_samples=n, hours_multiplier=factor)
+        if action == "reuse":
+            prior = item["failure_probability"]
+            if len(rows) >= 3:
+                item["failure_probability"] = (5*prior + sum(r["fallback"] for r in rows))/(5+len(rows))
+            change.update(risk_samples=len(rows), prior=prior, adjusted=item["failure_probability"])
+        changes.append(change)
+    adjusted["_baseline"] = baseline
+    result = decide(adjusted)
+    changed = any(original[k] != result[k] for k in ("action", "selected"))
+    return dict(cohort=cohort, observations=len(history), changes=changes,
+                original=original, decision=result, changed=changed, plan=adjusted)
