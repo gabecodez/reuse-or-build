@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=65"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "reuse-or-build"
+version = "1.0.0"
+requires-python = ">=3.10"
+description = "Budget-aware build and reuse decisions for agents"
+
+[project.scripts]
+reuse-or-build = "agent_choice:main"
+
+[tool.setuptools]
+py-modules = ["agent_choice", "workflow"]

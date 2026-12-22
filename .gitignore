@@ -1,0 +1,7 @@
+__pycache__/
+*.jsonl
+local/
+.venv/
+dist/
+build/
+*.egg-info/

@@ -1,0 +1,16 @@
+{
+  "hourly_cost": 60,
+  "max_hours": 10,
+  "build": {"hours": 6, "maintenance_hours": 1},
+  "allowed_licenses": ["MIT"],
+  "reuse": [{
+    "name": "demo-library",
+    "source": "https://example.org/demo",
+    "license": "MIT",
+    "compatible": true,
+    "security_reviewed": true,
+    "evidence": "Fictional example only. Replace with dated review and test results.",
+    "hours": 2, "maintenance_hours": 0.5, "fees": 10,
+    "failure_probability": 0.1
+  }]
+}

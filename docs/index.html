@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reuse or Build — A decision tool for coding agents</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f7ef;color:#18292a;font:17px/1.55 Arial,sans-serif}main,header,footer{width:min(1150px,90%);margin:auto}header,footer,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:24px}header{height:85px;border-bottom:1px solid #bdc5bb}a{color:inherit;text-decoration:none;font-weight:bold}a:hover{text-decoration:underline}.logo{font-size:21px;letter-spacing:-1px}.logo b{background:#fe592e;padding:5px 8px;margin-right:9px;color:#18292a}nav{font-size:14px}.hero,.demo{display:grid;grid-template-columns:1fr 1fr;gap:5%;align-items:center;padding:78px 0}.tag,small,code{font: bold 13px/1.5 monospace;letter-spacing:.05em}.tag{display:flex;align-items:center;gap:10px;text-transform:uppercase}.tag:before{content:"";width:10px;height:10px;background:#ff582c;border-radius:50%}h1,h2,h3,p{margin:0}h1{font-size:clamp(68px,7.9vw,112px);line-height:.94;letter-spacing:-.08em;margin:26px 0}h1 span{color:#d94319}p{color:#4e605d;max-width:490px}.hero p{font-size:20px}.links{display:flex;gap:24px;align-items:center;margin-top:32px;font-size:15px}.button{padding:15px 21px;background:#18292a;color:white;border-radius:6px}.art{background:radial-gradient(#c1ccc2 1px,transparent 1.3px) 0 0/18px 18px;border:1px solid #ccd3c8;border-radius:16px;width:100%}.steps{border-block:1px solid #bdc5bb;display:grid;grid-template-columns:repeat(3,1fr);gap:5%;padding:40px 0}.steps small{color:#ae3917}h3{margin:12px 0 5px;letter-spacing:-.04em;font-size:24px}.steps p{font-size:16px}h2{letter-spacing:-.055em;line-height:1.06;font-size:clamp(38px,4vw,60px);margin:14px 0 22px}.controls{margin-top:26px}label{display:block;margin:12px 0;font-size:15px}output{float:right;font-weight:bold}input{width:100%;accent-color:#ce411c;display:block;margin:8px 0}.panel{background:#18292a;color:#fff;padding:9%;border-radius:16px}.panel p{color:#c0cecb}.bar{height:16px;margin:9px 0 24px;background:#3a4949}.bar div{height:100%;background:#bbdfd1}.bar #reuseBar{background:#ff7045}.panel h2{color:#ff815d}#start{padding:48px 0;border-top:1px solid #bdc5bb}pre{background:#e8ece4;padding:20px;overflow:auto;border-radius:8px}footer{padding:24px 0;border-top:1px solid #bdc5bb;font-size:14px}
+@media(max-width:800px){.hero,.demo,.steps{grid-template-columns:1fr;gap:36px;padding:42px 0}nav a:first-child{display:none}.logo{font-size:18px}nav{gap:14px}header{height:70px}.links{gap:16px}.hero p{font-size:18px}.art{max-width:510px;margin:auto}.panel{padding:25px}}
+</style>
+<header><a class="logo" href="#"><b>R/B</b>Reuse or Build</a><nav><a href="#demo">Calculator</a><a href="https://github.com/gabecodez/reuse-or-build">GitHub ↗</a></nav></header>
+<main>
+<section class="hero"><div><div class="tag">Python CLI for AI agents</div>
+<h1>Reuse it<br>or <span>build it?</span></h1>
+<p>Give your agent a budget and a way to decide when to search for a library or asset, when to use it, and when to start from scratch.</p>
+<div class="links"><a class="button" href="#demo">Try the calculator ↓</a><a href="#start">Get started →</a></div></div>
+<svg class="art" viewBox="0 0 520 465" role="img" aria-label="An orange module fits into a stack of teal blocks on an assembly diagram">
+<defs>
+<g id="block" stroke="#18292a" stroke-width="2" stroke-linejoin="round">
+<path d="M0 0l80 40v63L0 63Z" fill="var(--l,#82bfb0)"/>
+<path d="M80 40l80 -40v63l-80 40Z" fill="var(--r,#36766d)"/>
+<path d="M0 0l80 -40 80 40-80 40Z" fill="var(--t,#d3eee2)"/>
+<ellipse cx="80" cy="0" rx="25" ry="12" fill="var(--r,#36766d)"/>
+<path d="M55 0v-10h50V0a25 12 0 0 1-50 0" fill="var(--l,#82bfb0)"/>
+<ellipse cx="80" cy="-10" rx="25" ry="12" fill="var(--t,#d3eee2)"/>
+</g></defs>
+<path d="M66 310l194-97 194 97-194 97Z" fill="#18292a" opacity=".12"/>
+<g stroke="#18292a" stroke-width="2" stroke-dasharray="6 5" fill="none"><path d="M86 244v-85l80-40m94 216V174m-80-40v135m160-135v135M260 85v-38h-110M347 280h108v71"/></g>
+<use href="#block" x="180" y="182"/><use href="#block" x="94" y="225"/><use href="#block" x="266" y="225"/><use href="#block" x="180" y="268"/>
+<use href="#block" x="94" y="155"/><use href="#block" x="266" y="155"/>
+<use href="#block" x="180" y="89" style="--t:#ff9868;--l:#ff5b29;--r:#c74218"/>
+<path d="M260 203v32m-10-10 10 10 10-10" stroke="#192829" stroke-width="3" fill="none"/>
+<g font-family="monospace" font-size="13" font-weight="bold" fill="#18292a"><text x="24" y="51">01 / REUSE</text><text x="392" y="372">02 / BUILD</text></g></svg></section>
+<section class="steps">
+<div><small>01 / DISCOVER</small><h3>Budget the search</h3><p>Compare the cost of looking with the likely savings. Search npm or Openverse when the numbers justify it.</p></div>
+<div><small>02 / COMPARE</small><h3>Price in failure</h3><p>Include integration, maintenance and a possible rebuild. Exclude candidates that lack review evidence or exceed limits.</p></div>
+<div><small>03 / MEASURE</small><h3>Check the estimate</h3><p>Record actual hours and fees locally. Compare predictions with outcomes before estimating the next task.</p></div></section>
+<section class="demo" id="demo"><div><div class="tag">Interactive example</div><h2>What if reuse fails?</h2><p>Try a reviewed library at $60/hour with a $10 fee. Both estimates include maintenance. Raise integration time to see when the fallback stops fitting.</p>
+<div class="controls">
+<label>Build hours <output id="bo"></output><input type="range" id="b" min="1" max="16" step=".5" value="7"></label>
+<label>Integration hours <output id="io"></output><input type="range" id="i" min=".5" max="12" step=".5" value="2.5"></label>
+<label>Failure probability <output id="po"></output><input type="range" id="p" min="0" max="100" step="5" value="10"></label>
+<label>Time limit in hours <output id="to"></output><input type="range" id="t" min="1" max="30" value="10"></label></div></div>
+<div class="panel" aria-live="polite"><small>RECOMMENDATION</small><h2 id="verdict"></h2>
+<div class="row">Build <strong id="bc"></strong></div><div class="bar"><div id="buildBar"></div></div>
+<div class="row">Expected reuse <strong id="rc"></strong></div><div class="bar"><div id="reuseBar"></div></div>
+<p id="why"></p><br><small id="detail"></small></div></section>
+<section id="start"><div class="tag">Python 3.10+ · No runtime dependencies</div><h2>Run your first decision</h2>
+<pre><code>git clone https://github.com/gabecodez/reuse-or-build.git
+cd reuse-or-build
+python agent_choice.py analyze example.json</code></pre>
+<a href="https://github.com/gabecodez/reuse-or-build#agent-workflow">Read the agent workflow ↗</a></section>
+</main><footer>Reuse or Build <a href="#">Back to top ↑</a></footer>
+<script>
+const el=id=>document.getElementById(id)
+function update(){
+ const [b,i,p,t]=['b','i','p','t'].map(id=>{
+ const v=Number(el(id).value); el(id+'o').value=v+(id==='p'?'%':'');return v})
+ const build=b*60,reuse=i*60+10+p*build/100,worst=i+(p?b:0)
+ const pick=worst<=t&&(b>t||reuse<build||reuse===build&&i+p*b/100<b)
+ el('verdict').textContent=pick?'Reuse':b<=t?'Build':'Review'
+ el('bc').textContent='$'+build
+ el('rc').textContent='$'+reuse.toFixed(2)
+ el('buildBar').style.width=100*build/Math.max(build,reuse)+'%'
+ el('reuseBar').style.width=100*reuse/Math.max(build,reuse)+'%'
+ el('why').textContent=pick?'Reuse fits the limit and saves $'+(build-reuse).toFixed(2)+' in expected cost.':b>t?'Neither option fits the time limit.':worst>t?'Reuse could exceed the time limit. Building fits.':'Building has the lower or equal expected cost.'
+ el('detail').textContent='Worst case for reuse · '+worst+'h / '+t+'h'
+}
+document.addEventListener('input',update);update()
+</script></html>

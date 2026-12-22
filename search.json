@@ -1,0 +1,9 @@
+{
+  "hourly_cost": 60,
+  "max_hours": 10,
+  "build": {"hours": 6, "maintenance_hours": 1},
+  "search": {
+    "hours": 0.5, "hit_probability": 0.6,
+    "hit": {"hours": 3, "fees": 15}
+  }
+}
