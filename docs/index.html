@@ -45,10 +45,18 @@
 <div class="row">Expected reuse <strong id="rc"></strong></div><div class="bar"><div id="reuseBar"></div></div>
 <p id="why"></p><br><small id="detail"></small>
 <div style="margin-top:22px"><button id="export" style="border:none;border-radius:5px;background:#bbdfd1;padding:12px 18px;font-weight:bold;cursor:pointer">Download example plan &darr;</button></div></div></section>
+<section class="demo" id="project" style="border-top:1px solid #bdc5bb">
+<div><div class="tag">Project planner</div><h2>Two tasks, one budget</h2>
+<p>Charts and icons both favor reuse on their own. Adjust the shared budget to see which combination leaves room for a rebuild. This example allows 18 hours and includes model costs.</p>
+<label>Shared spending limit <output id="capValue"></output><input type="range" id="cap" min="800" max="1200" step="10" value="1010"></label>
+<a href="https://github.com/gabecodez/reuse-or-build/blob/main/project.json">View the example plan &rarr;</a></div>
+<div class="panel" aria-live="polite"><small>CHARTS / ICONS</small><h2 id="mix"></h2><p id="total"></p><br><small id="peak"></small></div>
+</section>
 <section id="start"><div class="tag">Python 3.10+ · No runtime dependencies</div><h2>Run your first decision</h2>
 <pre><code>git clone https://github.com/gabecodez/reuse-or-build.git
 cd reuse-or-build
-python agent_choice.py analyze example.json</code></pre>
+python agent_choice.py analyze example.json
+python agent_choice.py portfolio project.json</code></pre>
 <p>To test your slider settings, save the downloaded calculator.json here and substitute it for example.json. The approvals are fictional.</p><br><a href="https://github.com/gabecodez/reuse-or-build#agent-workflow">Read the agent workflow ↗</a></section>
 </main><footer>Reuse or Build <a href="#">Back to top ↑</a></footer>
 <script>
@@ -78,5 +86,16 @@ el('export').onclick=()=>{
  a.click()
  setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
+function project(){
+ const cap=Number(el('cap').value)
+ el('capValue').value='$'+cap
+ const options=[{"label": "Reuse / Reuse", "peak": 1106.0, "hours": 18.0, "cost": 344.6}, {"label": "Build / Reuse", "peak": 946.0, "hours": 15.5, "cost": 565.3}, {"label": "Reuse / Build", "peak": 1006.0, "hours": 16.5, "cost": 625.3}, {"label": "Build / Build", "peak": 846.0, "hours": 14, "cost": 846.0}]
+ const best=options.find(x=>x.peak<=cap)
+ el('mix').textContent=best?best.label:'Review'
+ el('total').textContent=best?'Expected cost $'+best.cost.toFixed(2):'No combination fits this budget.'
+ el('peak').textContent=best?'Worst case $'+best.peak+' / '+best.hours+'h':'Minimum required $'+Math.min(...options.map(x=>x.peak))
+}
+el('cap').addEventListener('input',project)
+project()
 document.addEventListener('input',update);update()
 </script></html>

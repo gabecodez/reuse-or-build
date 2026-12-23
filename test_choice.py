@@ -124,3 +124,48 @@ class CalibrationTests(unittest.TestCase):
         adjusted=workflow.calibrate(self.plan,self.log)["plan"]
         row=workflow.record(adjusted,4,10,False,self.log)
         self.assertEqual(row["baseline_hours"],2.5)
+
+class PortfolioTests(unittest.TestCase):
+    def setUp(self):
+        self.project = json.loads(Path(__file__).with_name("project.json").read_text())
+
+    def test_shared_limits(self):
+        from portfolio import portfolio
+        r = portfolio(self.project)
+        self.assertEqual(r["selected"], {"charts":"build", "icons":"demo-icons"})
+        self.assertAlmostEqual(r["expected_cost"],565.3)
+        self.assertEqual(r["worst_cost"],946)
+        self.assertEqual(portfolio(dict(self.project,max_hours=13))["action"],"review")
+
+    def test_token_costs(self):
+        from agent_choice import estimate
+        build = self.project["tasks"]["charts"]["build"]
+        self.assertEqual(estimate(build,60),(7,423))
+        build["tokens"]["cached"] = dict(count=-1,per_million=1)
+        with self.assertRaises(ValueError):
+            estimate(build,60)
+
+    def test_threshold(self):
+        row=decide(self.project["tasks"]["icons"])["options"][1]
+        self.assertAlmostEqual(row["break_even_failure_probability"],323/423)
+
+    def test_record_project_choice(self):
+        import workflow, tempfile
+        plan=self.project["tasks"]["charts"]
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/"history"
+            self.assertEqual(workflow.record(plan,7,3,False,path,"build")["predicted"],423)
+            plan["allowed_licenses"]=[]
+            with self.assertRaises(ValueError):
+                workflow.record(plan,7,3,False,path,"demo-library")
+
+    def test_matches_exhaustive(self):
+        import itertools
+        from portfolio import portfolio
+        tasks=self.project["tasks"]
+        pairs=list(itertools.product(*(decide(p)["options"] for p in tasks.values())))
+        for cap in range(800,1201,10):
+            allowed=[sum(x["expected_cost"] for x in pair) for pair in pairs
+                     if sum(x["worst_cost"] for x in pair)<=cap]
+            self.assertEqual(portfolio(dict(self.project,max_cost=cap)).get("expected_cost"),
+                             min(allowed,default=None))

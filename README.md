@@ -64,3 +64,32 @@ python agent_choice.py analyze local/adjusted.json
 Calibration is opt-in. It compares the original decision with a new one under the same constraints. It leaves the input unchanged. If you adopt the adjusted plan, pass that plan to record. The generated _baseline preserves the original estimate for future comparisons. Always calibrate from fresh estimates.
 
 Within each cohort, build and reuse have separate effort histories. After three qualifying observations, the tool averages actual-to-estimated hours ratios with five extra ratios of 1, limiting each observed ratio to 0.25 through 4. It scales labor and maintenance hours together. Failed reuse attempts include a rebuild, so they inform fallback frequency only. Older logs without baseline hours also inform frequency only. After three reuse observations, the adjusted failure probability is (fallback count + 5 times the candidate estimate) divided by (reuse count + 5). These are heuristics. All libraries in a cohort share observations. Fees, search estimates and review flags remain unchanged.
+
+## Plan multiple tasks against shared limits
+
+```powershell
+python agent_choice.py portfolio project.json
+```
+
+Supply a tasks object mapping names to ordinary decision plans. Resolve searches first. Set project max_cost and max_hours in addition to any per-task limits. Use a single currency and horizon. The planner minimizes total expected cost, breaking ties by expected hours, then worst cost and hours. It checks both shared limits even if every reuse attempt falls back. The sample picks build for charts and reuse for icons at a $1,010 cap. Worst-case spending is $946. Compare the choices with diagnostics to see where the project differs from individual recommendations.
+
+The planner assumes independent tasks with additive costs and effort. Count shared fees only once. It does not schedule parallel work or model dependencies. It prunes dominated combinations and stops with an error above 10,000 distinct candidate states in any step. A review response identifies the first task where no combination remains feasible. Use record on each individual plan with --selected followed by the chosen option name if the project changed the choice. Record actual model charges as part of --fees.
+
+## Price model usage
+
+Any estimate (build, reuse, search or search hit) accepts optional tokens alongside hours and fees. Example rates below are illustrative.
+
+```json
+{
+  "hours": 1,
+  "tokens": {
+    "input": {"count": 500000, "per_million": 4},
+    "cached": {"count": 200000, "per_million": 1},
+    "output": {"count": 100000, "per_million": 10}
+  }
+}
+```
+
+Use disjoint counts. This adds $3.20 to labor and other fees. Exclude these charges from estimated fees to avoid counting them twice. The direct_model_cost output excludes fallback charges, which are already weighted into expected cost.
+
+For reuse, break_even_failure_probability is the risk at which expected cost equals building from scratch. Below it, reuse costs less in expectation. A null value means the build costs zero or reuse already costs more before failure. Review requirements and worst-case limits still apply.

@@ -44,8 +44,12 @@ def analyze(plan):
     return dict(decision=base, scenarios=scenarios, sensitive=any(s["changed"] for s in scenarios))
 
 
-def record(plan, hours, fees, failed, path):
+def record(plan, hours, fees, failed, path, selected=None):
     result = decide(plan)
+    if selected is not None:
+        if not any(r["name"] == selected and not r["excluded"] for r in result["options"]):
+            raise ValueError("selected option must be eligible")
+        result.update(selected=selected, action="build" if selected == "build" else "reuse")
     if not result["selected"]:
         raise ValueError("record a completed build or reuse decision")
     if failed and result["action"] != "reuse":

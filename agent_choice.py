@@ -21,9 +21,19 @@ def probability(obj, key):
     return p
 
 
+def model_cost(option):
+    usage = option.get("tokens", {})
+    if not isinstance(usage, dict) or usage.keys() - {"input", "output", "cached"}:
+        raise ValueError("tokens accepts input, output and cached groups")
+    total = 0
+    for group in usage.values():
+        total += number(group, "count") / 1_000_000 * number(group, "per_million")
+    return total
+
+
 def estimate(option, rate):
     hours = number(option, "hours") + number(option, "maintenance_hours", 0)
-    return hours, hours * rate + number(option, "fees", 0)
+    return hours, hours * rate + number(option, "fees", 0) + model_cost(option)
 
 
 def decide(plan):
@@ -44,6 +54,7 @@ def decide(plan):
                          worst_hours=worst, worst_cost=worst_cost, excluded=reasons))
 
     record("build", bc, bh, bh, [], bc)
+    rows[-1]["direct_model_cost"] = model_cost(plan["build"])
     names = {"build"}
     for item in plan.get("reuse", []):
         name = item["name"]
@@ -62,6 +73,9 @@ def decide(plan):
             if item.get(key) is not True:
                 reasons.append("requires " + key)
         record(name, c + p * bc, h + p * bh, h + (bh if p else 0), reasons, c + (bc if p else 0))
+
+        rows[-1].update(direct_model_cost=model_cost(item),
+                        break_even_failure_probability=(bc-c)/bc if bc and c <= bc else None)
 
     eligible = [r for r in rows if not r["excluded"]]
     best = min(eligible, key=lambda r: (r["expected_cost"], r["expected_hours"]), default=None)
@@ -101,7 +115,7 @@ def discover(query, kind):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(required=True, dest="command")
-    for name in ("decide", "analyze", "shortlist", "record", "calibrate"):
+    for name in ("decide", "analyze", "shortlist", "record", "calibrate", "portfolio"):
         cmd = commands.add_parser(name)
         cmd.add_argument("file", help="JSON plan or - for stdin")
         if name == "shortlist":
@@ -110,6 +124,7 @@ def main():
         if name == "calibrate":
             cmd.add_argument("--log", default="outcomes.jsonl")
         if name == "record":
+            cmd.add_argument("--selected", help="eligible option actually executed")
             cmd.add_argument("--hours", type=float, required=True)
             cmd.add_argument("--fees", type=float, default=0)
             cmd.add_argument("--fallback", action="store_true")
@@ -132,14 +147,17 @@ def main():
             else:
                 with open(args.file, encoding="utf-8-sig") as stream:
                     plan = json.load(stream)
-            if args.command == "calibrate":
+            if args.command == "portfolio":
+                from portfolio import portfolio
+                output = portfolio(plan)
+            elif args.command == "calibrate":
                 output = workflow.calibrate(plan, args.log)
             elif args.command == "analyze":
                 output = workflow.analyze(plan)
             elif args.command == "shortlist":
                 output = workflow.shortlist(plan, args.kind, args.query)
             elif args.command == "record":
-                output = workflow.record(plan, args.hours, args.fees, args.fallback, args.log)
+                output = workflow.record(plan, args.hours, args.fees, args.fallback, args.log, args.selected)
             else:
                 output = decide(plan)
         print(json.dumps(output, indent=2, allow_nan=False))

@@ -1,0 +1,76 @@
+{
+  "max_hours": 18,
+  "max_cost": 1010,
+  "tasks": {
+    "charts": {
+      "hourly_cost": 60,
+      "max_hours": 10,
+      "build": {
+        "hours": 6,
+        "maintenance_hours": 1,
+        "tokens": {
+          "input": {
+            "count": 500000,
+            "per_million": 4
+          },
+          "output": {
+            "count": 100000,
+            "per_million": 10
+          }
+        }
+      },
+      "allowed_licenses": [
+        "MIT"
+      ],
+      "reuse": [
+        {
+          "name": "demo-library",
+          "source": "https://example.org/demo",
+          "license": "MIT",
+          "compatible": true,
+          "security_reviewed": true,
+          "evidence": "Fictional example only. Replace with dated review and test results.",
+          "hours": 2,
+          "maintenance_hours": 0.5,
+          "fees": 10,
+          "failure_probability": 0.1
+        }
+      ]
+    },
+    "icons": {
+      "hourly_cost": 60,
+      "max_hours": 10,
+      "build": {
+        "hours": 6,
+        "maintenance_hours": 1,
+        "tokens": {
+          "input": {
+            "count": 500000,
+            "per_million": 4
+          },
+          "output": {
+            "count": 100000,
+            "per_million": 10
+          }
+        }
+      },
+      "allowed_licenses": [
+        "MIT"
+      ],
+      "reuse": [
+        {
+          "name": "demo-icons",
+          "source": "https://example.org/demo",
+          "license": "MIT",
+          "compatible": true,
+          "security_reviewed": true,
+          "evidence": "Fictional example only. Replace with dated review and test results.",
+          "hours": 1,
+          "maintenance_hours": 0.5,
+          "fees": 10,
+          "failure_probability": 0.1
+        }
+      ]
+    }
+  }
+}
